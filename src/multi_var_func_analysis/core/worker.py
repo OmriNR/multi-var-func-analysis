@@ -13,7 +13,13 @@ from multiprocessing.pool import Pool
 from threading import Lock
 from typing import Any
 
-_PRELOAD = ["sympy", "multi_var_func_analysis.core.limits"]
+_PRELOAD = [
+    "sympy",
+    "multi_var_func_analysis.core.limits",
+    "multi_var_func_analysis.core.differentiability",
+    "multi_var_func_analysis.core.extrema",
+    "multi_var_func_analysis.core.implicit",
+]
 
 
 class ComputationTimeout(RuntimeError):

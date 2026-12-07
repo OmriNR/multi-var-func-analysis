@@ -185,6 +185,7 @@ def higher_partial(f: sp.Expr, order: Sequence[sp.Symbol]) -> HigherPartial:
 class Taylor:
     degree_terms: list[sp.Expr]  # term of each total degree 0..n
     polynomial: sp.Expr
+    derivatives: dict[tuple[int, ...], sp.Expr]  # α → ∂^α f(a), read off as coefficient · α!
     gradient_at: list[sp.Expr]
     hessian_at: sp.Matrix
 
@@ -193,6 +194,7 @@ def taylor(f: sp.Expr, variables: Sequence[sp.Symbol], point: Sequence[sp.Expr],
     """P_n(x) = Σ_{|α| ≤ n} ∂^α f(a) / α! · (x - a)^α."""
     shifts = [v - p for v, p in zip(variables, point)]
     degree_terms = []
+    derivatives: dict[tuple[int, ...], sp.Expr] = {}
     for k in range(n + 1):
         term = sp.S.Zero
         for combo in itertools.combinations_with_replacement(range(len(variables)), k):
@@ -201,10 +203,12 @@ def taylor(f: sp.Expr, variables: Sequence[sp.Symbol], point: Sequence[sp.Expr],
             for i, m in enumerate(alpha):
                 if m:
                     deriv = sp.diff(deriv, variables[i], m)
-            coeff = at(deriv, variables, point) / math.prod(math.factorial(m) for m in alpha)
+            value = at(deriv, variables, point)
+            derivatives[tuple(alpha)] = value
+            coeff = value / math.prod(math.factorial(m) for m in alpha)
             if coeff != 0:
                 term += coeff * sp.Mul(*(s**m for s, m in zip(shifts, alpha)))
         degree_terms.append(term)
     grad_at = [at(g, variables, point) for g in gradient(f, variables)]
     hess_at = at(sp.hessian(f, variables), variables, point)
-    return Taylor(degree_terms, sp.Add(*degree_terms), grad_at, hess_at)
+    return Taylor(degree_terms, sp.Add(*degree_terms), derivatives, grad_at, hess_at)

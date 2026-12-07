@@ -34,8 +34,10 @@ PAGES = {
         st.Page("views/chain_rule.py", title="כלל השרשרת ויעקוביאן", icon=":material/link:"),
         st.Page("views/taylor.py", title="נגזרות גבוהות וטיילור", icon=":material/functions:"),
     ],
-    "קיצון": [
+    "קיצון ופונקציות סתומות": [
+        st.Page("views/extrema.py", title="נקודות קריטיות ותבניות ריבועיות", icon=":material/landscape:"),
         st.Page("views/lagrange.py", title="כופלי לגרנז'", icon=":material/target:"),
+        st.Page("views/implicit.py", title="פונקציה סתומה והפוכה", icon=":material/swap_horiz:"),
     ],
 }
 

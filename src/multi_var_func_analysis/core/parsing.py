@@ -137,8 +137,8 @@ def split_top_level(text: str, sep: str = ",") -> list[str]:
     return [p.strip() for p in parts if p.strip()]
 
 
-def parse_symbols(text: str) -> tuple[sp.Symbol, ...]:
-    """``"x, y, z"`` -> real symbols. Rejects names that already mean something (e, pi, sin...)."""
+def parse_symbols(text: str, positive: bool = False) -> tuple[sp.Symbol, ...]:
+    """``"x, y, z"`` -> real (or positive) symbols. Rejects names that already mean something (e, pi, sin...)."""
     names = [n.strip() for n in text.replace(" ", ",").split(",") if n.strip()]
     if not names:
         raise ParseError("לא הוגדרו משתנים")
@@ -147,7 +147,22 @@ def parse_symbols(text: str) -> tuple[sp.Symbol, ...]:
             raise ParseError(f"«{name}» לא יכול לשמש כשם משתנה")
     if len(set(names)) != len(names):
         raise ParseError("שם משתנה מופיע פעמיים")
+    if positive:
+        result = sp.symbols(" ".join(names) + ("," if len(names) == 1 else ""), positive=True)
+        return tuple(result)
     return symbols(" ".join(names) + ("," if len(names) == 1 else ""))
+
+
+def parse_equation(
+    text: str, variables: Sequence[sp.Symbol], parameters: Sequence[sp.Symbol] = ()
+) -> sp.Expr:
+    """``"x^2 + y^2 = 1"`` -> ``x^2 + y^2 - 1``; text without ``=`` means ``text = 0``."""
+    if text.count("=") > 1:
+        raise ParseError(f"יותר מסימן = אחד ב-«{text}»")
+    if "=" in text:
+        lhs, rhs = text.split("=")
+        return parse_expression(lhs, variables, parameters) - parse_expression(rhs, variables, parameters)
+    return parse_expression(text, variables, parameters)
 
 
 def parse_vector(text: str, variables: Sequence[sp.Symbol] = (), length: int | None = None) -> list[sp.Expr]:

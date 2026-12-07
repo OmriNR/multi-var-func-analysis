@@ -5,7 +5,13 @@ from collections.abc import Sequence
 import streamlit as st
 import sympy as sp
 
-from multi_var_func_analysis.core.parsing import ParseError, parse_expression, parse_symbols, parse_vector
+from multi_var_func_analysis.core.parsing import (
+    ParseError,
+    parse_equation,
+    parse_expression,
+    parse_symbols,
+    parse_vector,
+)
 from multi_var_func_analysis.core.worker import TimeLimitedWorker
 
 _RTL_CSS = """
@@ -48,9 +54,30 @@ def parse_or_stop(text: str, variables: Sequence[sp.Symbol], parameters: Sequenc
         st.stop()
 
 
-def parse_symbols_or_stop(text: str) -> tuple[sp.Symbol, ...]:
+def parse_lines_or_stop(
+    text: str, variables: Sequence[sp.Symbol], parameters: Sequence[sp.Symbol] = (), what: str = "שורה"
+) -> list[sp.Expr]:
+    """One expression or equation (``lhs = rhs``) per non-empty line."""
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if not lines:
+        st.error("לא הוקלד אף ביטוי")
+        st.stop()
+    out = []
+    for i, line in enumerate(lines, 1):
+        try:
+            out.append(parse_equation(line, variables, parameters))
+        except ParseError as exc:
+            st.error(f"{what} {i}: {exc}")
+            st.caption(SYNTAX_HELP)
+            st.stop()
+    return out
+
+
+def parse_symbols_or_stop(text: str, positive: bool = False) -> tuple[sp.Symbol, ...]:
+    if positive and not text.strip():
+        return ()
     try:
-        return parse_symbols(text)
+        return parse_symbols(text, positive)
     except ParseError as exc:
         st.error(str(exc))
         st.stop()

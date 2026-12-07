@@ -67,15 +67,15 @@ with tab_chain:
         t = res.parameter
         st.markdown(f"#### הנגזרת לפי ${t.name}$")
         terms = " + ".join(
-            rf"\frac{{\partial f}}{{\partial {v.name}}} \frac{{d {v.name}}}{{d {t.name}}}" for v, _, _ in res.terms
+            rf"\frac{{\partial f}}{{\partial {sp.latex(v)}}} \frac{{d {sp.latex(v)}}}{{d {sp.latex(t)}}}" for v, _, _ in res.terms
         )
-        st.latex(rf"\frac{{\partial w}}{{\partial {t.name}}} = " + terms)
+        st.latex(rf"\frac{{\partial w}}{{\partial {sp.latex(t)}}} = " + terms)
         for v, df, dx in res.terms:
             st.latex(
-                rf"\frac{{\partial f}}{{\partial {v.name}}} = {sp.latex(df)}, \qquad "
-                rf"\frac{{\partial {v.name}}}{{\partial {t.name}}} = {sp.latex(dx)}"
+                rf"\frac{{\partial f}}{{\partial {sp.latex(v)}}} = {sp.latex(df)}, \qquad "
+                rf"\frac{{\partial {sp.latex(v)}}}{{\partial {sp.latex(t)}}} = {sp.latex(dx)}"
             )
-        st.latex(rf"\frac{{\partial w}}{{\partial {t.name}}} = {sp.latex(res.by_chain_rule)}")
+        st.latex(rf"\frac{{\partial w}}{{\partial {sp.latex(t)}}} = {sp.latex(res.by_chain_rule)}")
         if res.agree:
             st.success("בדיקה: הצבה ישירה וגזירה נותנות את אותה תוצאה. ✅")
         else:
@@ -83,7 +83,7 @@ with tab_chain:
         if t0_text.strip() and len(params) == 1:
             t0 = parse_or_stop(t0_text, ())
             val = at(res.by_chain_rule, params, [t0])
-            st.latex(rf"\left.\frac{{dw}}{{d{t.name}}}\right|_{{{t.name} = {sp.latex(t0)}}} = {sp.latex(val)}")
+            st.latex(rf"\left.\frac{{dw}}{{d{sp.latex(t)}}}\right|_{{{sp.latex(t)} = {sp.latex(t0)}}} = {sp.latex(val)}")
 
 # ---------------------------------------------------------------- composition
 
