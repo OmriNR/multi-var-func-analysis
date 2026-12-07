@@ -1,0 +1,47 @@
+"""Streamlit helpers shared by all pages: RTL layout and math input."""
+
+from collections.abc import Sequence
+
+import streamlit as st
+import sympy as sp
+
+from multi_var_func_analysis.core.parsing import ParseError, parse_expression
+
+_RTL_CSS = """
+<style>
+[data-testid="stMain"], [data-testid="stSidebar"] { direction: rtl; }
+[data-testid="stMarkdownContainer"] { text-align: right; }
+.katex { direction: ltr; unicode-bidi: isolate; }
+.katex-display { direction: ltr; text-align: center; }
+[data-testid="stPlotlyChart"],
+[data-testid="stCode"],
+[data-baseweb="slider"] { direction: ltr; }
+[data-testid="stTextInput"] input {
+  direction: ltr; text-align: left;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+</style>
+"""
+
+SYNTAX_HELP = (
+    "חזקה: x^2 או x²  ·  כפל: 2x y או 2*x*y  ·  ערך מוחלט: |x|  ·  "
+    "פונקציות: sin, cos, tan, e^x, ln, sqrt, arctan, max, min  ·  קבועים: pi, e"
+)
+
+
+def apply_rtl() -> None:
+    st.html(_RTL_CSS)
+
+
+def math_input(label: str, value: str, key: str | None = None) -> str:
+    return st.text_input(label, value=value, key=key, help=SYNTAX_HELP)
+
+
+def parse_or_stop(text: str, variables: Sequence[sp.Symbol], parameters: Sequence[sp.Symbol] = ()) -> sp.Expr:
+    """Parse, or show the error in Hebrew and stop rendering the page."""
+    try:
+        return parse_expression(text, variables, parameters)
+    except ParseError as exc:
+        st.error(str(exc))
+        st.caption(SYNTAX_HELP)
+        st.stop()
