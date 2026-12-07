@@ -29,7 +29,10 @@ PAGES = {
         st.Page("views/limits.py", title="גבולות ורציפות", icon=":material/all_inclusive:"),
     ],
     "גזירות": [
-        st.Page("views/gradient.py", title="גרדיאנט ומישור משיק", icon=":material/north_east:"),
+        st.Page("views/differentiability.py", title="דיפרנציאביליות בנקודה", icon=":material/rule:"),
+        st.Page("views/gradient.py", title="גרדיאנט ונגזרת כיוונית", icon=":material/north_east:"),
+        st.Page("views/chain_rule.py", title="כלל השרשרת ויעקוביאן", icon=":material/link:"),
+        st.Page("views/taylor.py", title="נגזרות גבוהות וטיילור", icon=":material/functions:"),
     ],
     "קיצון": [
         st.Page("views/lagrange.py", title="כופלי לגרנז'", icon=":material/target:"),

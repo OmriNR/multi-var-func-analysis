@@ -5,7 +5,8 @@ from collections.abc import Sequence
 import streamlit as st
 import sympy as sp
 
-from multi_var_func_analysis.core.parsing import ParseError, parse_expression
+from multi_var_func_analysis.core.parsing import ParseError, parse_expression, parse_symbols, parse_vector
+from multi_var_func_analysis.core.worker import TimeLimitedWorker
 
 _RTL_CSS = """
 <style>
@@ -45,3 +46,39 @@ def parse_or_stop(text: str, variables: Sequence[sp.Symbol], parameters: Sequenc
         st.error(str(exc))
         st.caption(SYNTAX_HELP)
         st.stop()
+
+
+def parse_symbols_or_stop(text: str) -> tuple[sp.Symbol, ...]:
+    try:
+        return parse_symbols(text)
+    except ParseError as exc:
+        st.error(str(exc))
+        st.stop()
+
+
+def parse_vector_or_stop(text: str, variables: Sequence[sp.Symbol] = (), length: int | None = None) -> list[sp.Expr]:
+    try:
+        return parse_vector(text, variables, length)
+    except ParseError as exc:
+        st.error(str(exc))
+        st.caption(SYNTAX_HELP)
+        st.stop()
+
+
+def ltx(e) -> str:
+    """LaTeX for a value that may be missing (?) or not exist (∄)."""
+    if e is None:
+        return r"\text{?}"
+    if e is sp.nan:
+        return r"\nexists"
+    return sp.latex(e)
+
+
+def latex_vector(items: Sequence[sp.Expr]) -> str:
+    return r"\left(" + r",\ ".join(sp.latex(i) for i in items) + r"\right)"
+
+
+@st.cache_resource
+def shared_worker() -> TimeLimitedWorker:
+    """One process pool for the whole app, for SymPy work that might hang."""
+    return TimeLimitedWorker()

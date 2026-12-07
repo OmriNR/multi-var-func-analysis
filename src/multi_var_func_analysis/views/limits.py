@@ -17,8 +17,8 @@ from multi_var_func_analysis.core.limits import (
 )
 from multi_var_func_analysis.core.parsing import ParseError, parse_expression
 from multi_var_func_analysis.core.plotting import evaluate, make_grid, scene_3d
-from multi_var_func_analysis.core.ui import math_input, parse_or_stop
-from multi_var_func_analysis.core.worker import ComputationTimeout, TimeLimitedWorker
+from multi_var_func_analysis.core.ui import ltx, math_input, parse_or_stop, shared_worker
+from multi_var_func_analysis.core.worker import ComputationTimeout
 
 TIMEOUT_SECONDS = 20
 MAX_LATEX = 220  # longer formulas are not shown inline
@@ -40,24 +40,11 @@ st.title("גבולות ורציפות")
 st.caption("חישוב גבול של f(x,y) בנקודה: הצבה, מסלולים, קואורדינטות קוטביות וגבולות חוזרים.")
 
 
-@st.cache_resource
-def worker() -> TimeLimitedWorker:
-    return TimeLimitedWorker()
-
-
 @st.cache_data(show_spinner=False)
 def solve(f_text: str, a_text: str, b_text: str) -> LimitAnalysis:
     f = parse_expression(f_text, (X, Y))
     a, b = parse_expression(a_text, ()), parse_expression(b_text, ())
-    return worker().run(analyze_limit, f, a, b, timeout=TIMEOUT_SECONDS)
-
-
-def ltx(e: sp.Expr | None) -> str:
-    if e is None:
-        return r"\text{?}"
-    if e is sp.nan:
-        return r"\nexists"
-    return sp.latex(e)
+    return shared_worker().run(analyze_limit, f, a, b, timeout=TIMEOUT_SECONDS)
 
 
 def arrow(direction: str) -> str:

@@ -118,3 +118,41 @@ def parse_expression(
         allowed_names = ", ".join(s.name for s in allowed)
         raise ParseError(f"משתנים לא מוכרים: {names}. מותר להשתמש רק ב: {allowed_names}")
     return expr
+
+
+def split_top_level(text: str, sep: str = ",") -> list[str]:
+    """Split on ``sep`` outside parentheses, so ``max(1, 2), 3`` gives two parts."""
+    parts, depth, current = [], 0, []
+    for ch in text:
+        if ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth -= 1
+        if ch == sep and depth == 0:
+            parts.append("".join(current))
+            current = []
+        else:
+            current.append(ch)
+    parts.append("".join(current))
+    return [p.strip() for p in parts if p.strip()]
+
+
+def parse_symbols(text: str) -> tuple[sp.Symbol, ...]:
+    """``"x, y, z"`` -> real symbols. Rejects names that already mean something (e, pi, sin...)."""
+    names = [n.strip() for n in text.replace(" ", ",").split(",") if n.strip()]
+    if not names:
+        raise ParseError("לא הוגדרו משתנים")
+    for name in names:
+        if not name.isidentifier() or name in KNOWN_NAMES or name in ("sin", "cos", "tan", "exp", "lambda"):
+            raise ParseError(f"«{name}» לא יכול לשמש כשם משתנה")
+    if len(set(names)) != len(names):
+        raise ParseError("שם משתנה מופיע פעמיים")
+    return symbols(" ".join(names) + ("," if len(names) == 1 else ""))
+
+
+def parse_vector(text: str, variables: Sequence[sp.Symbol] = (), length: int | None = None) -> list[sp.Expr]:
+    """``"1, pi/4, 2"`` -> list of expressions; checks the length if given."""
+    parts = split_top_level(text)
+    if length is not None and len(parts) != length:
+        raise ParseError(f"צריך {length} רכיבים, והוקלדו {len(parts)}")
+    return [parse_expression(p, variables) for p in parts]

@@ -9,19 +9,27 @@ st.markdown(
 )
 
 st.subheader("נושאים")
-c1, c2, c3, c4 = st.columns(4)
-with c1:
-    st.page_link("views/topology.py", label="טופולוגיה ונורמות", icon=":material/blur_circular:")
-    st.caption("פנים, חוץ ושפה של קבוצה, כדורים, קומפקטיות, וכדורי יחידה של נורמות.")
-with c2:
-    st.page_link("views/limits.py", label="גבולות ורציפות", icon=":material/all_inclusive:")
-    st.caption("הצבה, מסלולים, קואורדינטות קוטביות וגבולות חוזרים — צעד אחר צעד.")
-with c3:
-    st.page_link("views/gradient.py", label="גרדיאנט ומישור משיק", icon=":material/north_east:")
-    st.caption("משטח של f(x,y), כיוון הגרדיאנט והמישור המשיק בנקודה.")
-with c4:
-    st.page_link("views/lagrange.py", label="כופלי לגרנז'", icon=":material/target:")
-    st.caption("קיצון בתנאי: מערכת לגרנז', נקודות חשודות וקווי גובה.")
+TOPICS = [
+    ("views/topology.py", "טופולוגיה ונורמות", ":material/blur_circular:",
+     "פנים, חוץ ושפה של קבוצה, כדורים, קומפקטיות, וכדורי יחידה של נורמות."),
+    ("views/limits.py", "גבולות ורציפות", ":material/all_inclusive:",
+     "הצבה, מסלולים, קואורדינטות קוטביות וגבולות חוזרים — צעד אחר צעד."),
+    ("views/differentiability.py", "דיפרנציאביליות בנקודה", ":material/rule:",
+     "רציפות, נגזרות חלקיות, נגזרות כיווניות ושארית — לפי ההגדרה."),
+    ("views/gradient.py", "גרדיאנט ונגזרת כיוונית", ":material/north_east:",
+     "גרדיאנט, נגזרת כיוונית, מישור משיק ונקודות חיתוך עם הצירים."),
+    ("views/chain_rule.py", "כלל השרשרת ויעקוביאן", ":material/link:",
+     "כלל השרשרת עם בדיקה בהצבה ישירה, ויעקוביאן של הרכבה."),
+    ("views/taylor.py", "נגזרות גבוהות וטיילור", ":material/functions:",
+     "נגזרות מסדר גבוה, משפט שוורץ ופולינום טיילור עם גרף שגיאה."),
+    ("views/lagrange.py", "כופלי לגרנז'", ":material/target:",
+     "קיצון בתנאי: מערכת לגרנז', נקודות חשודות וקווי גובה."),
+]
+for row in range(0, len(TOPICS), 3):
+    for col, (page, label, icon, caption) in zip(st.columns(3), TOPICS[row:row + 3]):
+        with col:
+            st.page_link(page, label=label, icon=icon)
+            st.caption(caption)
 
 st.subheader("איך מקלידים פונקציות")
 st.markdown("\n".join(f"- {item}" for item in SYNTAX_HELP.split("  ·  ")))

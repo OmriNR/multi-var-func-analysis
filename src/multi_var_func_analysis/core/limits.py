@@ -156,7 +156,7 @@ def _clean(value: sp.Expr | None) -> sp.Expr | None:
     return value
 
 
-def _limit(expr: sp.Expr, var: sp.Symbol, at: sp.Expr, direction: str) -> sp.Expr | None:
+def limit_or_none(expr: sp.Expr, var: sp.Symbol, at: sp.Expr, direction: str) -> sp.Expr | None:
     try:
         return _clean(sp.limit(expr, var, at, direction))
     except Exception:  # PoleError, NotImplementedError, ... : SymPy could not decide
@@ -172,8 +172,8 @@ def run_path(f: sp.Expr, a: sp.Expr, b: sp.Expr, path: Path) -> PathResult:
     g = _restrict(f, a, b, path)
     if g.has(sp.nan, sp.zoo, AccumBounds):
         return PathResult(path, g, None, None, in_domain=False)
-    plus = _limit(g, T, sp.S.Zero, "+")
-    minus = _limit(g, T, sp.S.Zero, "-") if path.two_sided else None
+    plus = limit_or_none(g, T, sp.S.Zero, "+")
+    minus = limit_or_none(g, T, sp.S.Zero, "-") if path.two_sided else None
     return PathResult(path, g, plus, minus)
 
 
@@ -236,7 +236,7 @@ def polar(f: sp.Expr, a: sp.Expr, b: sp.Expr, limit: sp.Expr) -> PolarResult:
     if not parts:
         return PolarResult(expr)
     radial, angular = parts["coeff"] * parts[R], parts[TH]
-    if _limit(radial, R, sp.S.Zero, "+") != 0:
+    if limit_or_none(radial, R, sp.S.Zero, "+") != 0:
         return PolarResult(expr, radial, angular)
     bound = _trig_bound(angular)
     if bound is not None:
@@ -312,10 +312,10 @@ def suggest_path(points: np.ndarray, a: sp.Expr, b: sp.Expr) -> Path | None:
 
 def iterated(f: sp.Expr, a: sp.Expr, b: sp.Expr) -> tuple[sp.Expr | None, sp.Expr | None]:
     def twice(first, at_first, second, at_second):
-        inner = _limit(f, first, at_first, "+-")
+        inner = limit_or_none(f, first, at_first, "+-")
         if inner is None or inner is sp.nan:
             return inner
-        return _limit(inner, second, at_second, "+-")
+        return limit_or_none(inner, second, at_second, "+-")
 
     return twice(Y, b, X, a), twice(X, a, Y, b)
 
